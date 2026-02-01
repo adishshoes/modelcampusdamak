@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Randomizer | Glass UI</title>
+    <style>
+        /* Modern Color Palette & Font */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --accent-color: #00f2fe;
+            --text-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(0, 242, 254, 0.3);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 10s infinite alternate;
+        }
+        .blob-1 { top: 10%; left: 10%; }
+        .blob-2 { bottom: 10%; right: 10%; background: rgba(255, 0, 255, 0.2); }
+
+        @keyframes move {
+            from { transform: translate(0, 0); }
+            to { transform: translate(50px, 100px); }
+        }
+
+        /* Glass Container */
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            margin-bottom: 30px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 15px;
+            flex: 1;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--glass-border);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button.primary {
+            background: var(--accent-color);
+            color: #1a1a2e;
+            border: none;
+        }
+
+        button.primary:hover {
+            background: #fff;
+            color: var(--accent-color);
+        }
+
+        /* Result Area */
+        #resultArea {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 480px) {
+            .container { padding: 25px; }
+            h1 { font-size: 1.8rem; }
+            .stats-row { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <h1>Exam Randomizer</h1>
+        <p class="subtitle">Assign questions to students instantly</p>
+
+        <div class="stats-row">
+            <div class="stat-box">
+                <small>Total Students</small>
+                <span id="displayStudents">0</span>
+            </div>
+            <div class="stat-box">
+                <small>Total Questions</small>
+                <span id="displayQuestions">0</span>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button onclick="setupData()">1. Set Parameters</button>
+            <button class="primary" id="genBtn" onclick="generateAssignment()" disabled style="opacity: 0.5; cursor: not-allowed;">2. Generate Random Assign</button>
+        </div>
+
+        <div id="resultArea">
+            <div class="result-text" id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let totalStudents = 0;
+        let totalQuestions = 0;
+
+        function setupData() {
+            const studentsInput = prompt("Enter total number of students (e.g., 80):");
+            const questionsInput = prompt("Enter total number of questions (e.g., 30):");
+
+            if (studentsInput && questionsInput) {
+                totalStudents = parseInt(studentsInput);
+                totalQuestions = parseInt(questionsInput);
+
+                if (isNaN(totalStudents) || isNaN(totalQuestions) || totalStudents <= 0 || totalQuestions <= 0) {
+                    alert("Please enter valid positive numbers!");
+                    return;
+                }
+
+                document.getElementById('displayStudents').innerText = totalStudents;
+                document.getElementById('displayQuestions').innerText = totalQuestions;
+                
+                // Enable the generate button
+                const genBtn = document.getElementById('genBtn');
+                genBtn.disabled = false;
+                genBtn.style.opacity = "1";
+                genBtn.style.cursor = "pointer";
+                
+                // Reset result area
+                document.getElementById('resultArea').style.display = 'none';
+            }
+        }
+
+        function generateAssignment() {
+            // Generate a random student Roll No (1 to totalStudents)
+            const randomRoll = Math.floor(Math.random() * totalStudents) + 1;
+            
+            // Generate a random Question No (1 to totalQuestions)
+            const randomQuestion = Math.floor(Math.random() * totalQuestions) + 1;
+
+            const resultArea = document.getElementById('resultArea');
+            const resultContent = document.getElementById('resultContent');
+
+            resultArea.style.display = 'block';
+            resultContent.innerHTML = `
+                Roll Number <span class="highlight">${randomRoll}</span><br>
+                is assigned<br>
+                Question Number <span class="highlight">${randomQuestion}</span>
+            `;
+
+            // Simple haptic feedback feel
+            resultArea.style.transform = "scale(1.05)";
+            setTimeout(() => resultArea.style.transform = "scale(1)", 100);
+        }
+    </script>
+</body>
+</html>
